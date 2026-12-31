@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tanıştığımız Gün</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#c93a34">
+<meta property="og:title" content="Tanıştığımız Gün">
+<meta property="og:description" content="Sana küçük bir oyun var. Sesi aç, başla.">
+<meta property="og:image" content="https://ahmedcan0.github.io/tanistigimiz-gun/kapak.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="ikon.png">
+<link rel="apple-touch-icon" href="ikon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:#c93a34;color:#fff3dc;font:20px/1.2 Pix,ui-monospace,monospace;display:grid;touch-action:none;user-select:none;-webkit-user-select:none;
+ grid-template:"stage stage" auto "pad act" 1fr/1fr 1fr;justify-items:center;align-items:center}
+#stage{grid-area:stage;position:relative;margin-top:8px;background:#0a0a12;border-radius:10px;padding:6px;box-shadow:inset 0 0 0 2px #7d1d20,0 3px 0 #f0675a}
+canvas{display:block;border-radius:5px;outline:none}
+#pad{grid-area:pad;display:grid;grid-template:repeat(3,46px)/repeat(3,46px)}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:none}
+#pad button{background:#fff3dc;color:#8d2426;display:grid;place-items:center}
+#pad button:active,#pad .on{background:#f2cf9a}
+#pad svg{width:20px;fill:currentColor;pointer-events:none}
+#u{grid-area:1/2;border-radius:10px 10px 0 0}#l{grid-area:2/1;border-radius:10px 0 0 10px}#r{grid-area:2/3;border-radius:0 10px 10px 0}#d{grid-area:3/2;border-radius:0 0 10px 10px}
+#pad i{grid-area:2/2;background:#fff3dc}
+#act{grid-area:act;display:flex;flex-direction:column;align-items:center;gap:12px}
+#a{width:84px;height:84px;border-radius:50%;background:#1d6f78;box-shadow:0 6px 0 #0d434a;font-size:46px}
+#a:active,#a.on{transform:translateY(5px);box-shadow:0 1px 0 #0d434a}
+#mute{min-width:96px;height:44px;border-radius:22px;background:#a32a2a;font-size:19px}
+button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-aspect-ratio:1/1){body{grid-template:"pad stage act" 1fr/1fr auto 1fr}#stage{margin:0}}
+#bek{position:fixed;inset:0;z-index:9;background:#c93a34;display:grid;place-content:center;justify-items:center;gap:18px;padding:28px;text-align:center;font:600 18px/1.45 ui-monospace,Menlo,monospace;color:#fff3dc}
+#bek svg{width:84px;height:72px;animation:at 1s steps(2) infinite}#bek p{margin:0;max-width:19em}#bek button{background:#fff3dc;color:#8d2426;border-radius:22px;padding:12px 22px;font:inherit}
+@keyframes at{50%{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){#bek svg{animation:none}}
+</style>
+</head>
+<body>
+<div id="bek" role="status"><svg viewBox="0 0 7 6" shape-rendering="crispEdges" fill="#fff3dc"><path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg><p id="bm">Hazırlanıyor</p></div>
+<div id="stage"><canvas id="c" tabindex="0" role="img" aria-label="Oyun ekranı"></canvas></div>
+<div id="pad">
+<button id="u" aria-label="Yukarı"><svg viewBox="0 0 10 10"><path d="M5 2 9 8H1z"/></svg></button>
+<button id="l" aria-label="Sol"><svg viewBox="0 0 10 10"><path d="M2 5 8 1v8z"/></svg></button><i></i>
+<button id="r" aria-label="Sağ"><svg viewBox="0 0 10 10"><path d="M8 5 2 1v8z"/></svg></button>
+<button id="d" aria-label="Aşağı"><svg viewBox="0 0 10 10"><path d="M5 8 1 2h8z"/></svg></button>
+</div>
+<div id="act"><button id="a" aria-label="A, devam">A</button><button id="mute">Ses açık</button></div>
+<div id="live" aria-live="polite"></div>
+<script>
+(async()=>{
+  const bm=document.getElementById('bm'),bek=document.getElementById('bek'),de=(s,b)=>{bm.textContent=s;if(b){const q=document.createElement('button');q.textContent='Tekrar dene';q.onclick=()=>location.reload();bek.append(q)}};
+  let k=(location.hash.match(/^#([A-Za-z0-9]{20,})/)||[])[1];try{if(k)localStorage.setItem('tg-k',k);else k=localStorage.getItem('tg-k')}catch(e){}
+  if(!k)return de('Bu oyun tek bir kişi için yapıldı. Açmak için sana gelen linkin tamamına dokun.');
+  let ham;try{const r=await fetch('veri.bin?v=aedc7fe39a');if(!r.ok)throw 0;const top=+r.headers.get('content-length')||775737,p=[];let n=0;for(const o=r.body.getReader();;){const {done,value}=await o.read();if(done)break;p.push(value);n+=value.length;bm.textContent='Hazırlanıyor %'+Math.min(99,n/top*100|0)}ham=new Uint8Array(await new Blob(p).arrayBuffer())}catch(e){return de('İnternet koptu galiba.',1)}
+  let a;try{const s=crypto.subtle,t=await s.importKey('raw',await s.digest('SHA-256',new TextEncoder().encode(k)),'AES-GCM',false,['decrypt']);a=await s.decrypt({name:'AES-GCM',iv:ham.slice(0,12)},t,ham.slice(12))}catch(e){try{localStorage.removeItem('tg-k')}catch(e){}return de('Link eksik ya da yanlış kopyalanmış. Tamamını tekrar iste.')}
+  const n=new DataView(a).getUint32(0,true);let y=4+n;const D={},W={'pix.woff2':'U+0000-00FF,U+0131,U+2000-206F,U+20AC','pix-ext.woff2':'U+0100-0130,U+0132-02BA'},J=[];
+  for(const [f,b] of JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,n)))){const v=a.slice(y,y+b);y+=b;if(W[f])document.fonts.add(new FontFace('Pix',v,{unicodeRange:W[f]}));else if(f.endsWith('.js'))J.push(new TextDecoder().decode(v));else D[f]=URL.createObjectURL(new Blob([v],{type:'image/jpeg'}))}
+  window.DOSYA=D;bek.remove();for(const j of J){const s=document.createElement('script');s.textContent=j;document.body.append(s)}
+})();
+</script>
+</body>
+</html>
